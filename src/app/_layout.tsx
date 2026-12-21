@@ -1,18 +1,31 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { useFonts } from 'expo-font'
+import { SplashScreen, Stack } from 'expo-router'
+import { useEffect } from 'react'
+import '../../global.css'
+export default function RootLayout() {
+  const [fontLoaded] = useFonts({
+    'sans-regular': require('../../assets/fonts/PlusJakartaSans-Regular.ttf'),
+    'sans-bold': require('../../assets/fonts/PlusJakartaSans-Bold.ttf'),
+    'sans-medium': require('../../assets/fonts/PlusJakartaSans-Medium.ttf'),
+    'sans-semibold': require('../../assets/fonts/PlusJakartaSans-SemiBold.ttf'),
+    'sans-extrabold': require('../../assets/fonts/PlusJakartaSans-ExtraBold.ttf'),
+    'sans-light': require('../../assets/fonts/PlusJakartaSans-Light.ttf'),
+  })
+  useEffect(() => {
+    if (fontLoaded) {
+      SplashScreen.hideAsync()
+    }
+  }, [fontLoaded])
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+  if (!fontLoaded) {
+    return null
+  }
 
-SplashScreen.preventAutoHideAsync();
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
-  );
+    <Stack screenOptions={{ headerShown: false }} initialRouteName='(tabs)'>
+      <Stack.Screen name='onboarding' />
+      <Stack.Screen name='(auth)' />
+      <Stack.Screen name='(tabs)' />
+    </Stack>
+  )
 }
